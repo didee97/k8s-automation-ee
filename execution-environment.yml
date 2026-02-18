@@ -1,0 +1,25 @@
+version: 3
+
+images:
+  base_image:
+    name: container-registry.oracle.com/oracle_linux_automation_manager/olam-ee:2.3-ol9
+
+dependencies:
+  ansible_core:
+    package_pip: ansible-core==2.15.0  # Stable version for OLAM
+  ansible_runner:
+    package_pip: ansible-runner
+  galaxy: requirements.yml
+  python: requirements.txt
+  system:
+    - git
+    - curl
+    - tar
+    - unzip
+    - jq
+additional_build_steps:
+  append_final:
+    - RUN curl -LO "https://dl.k8s.io`curl -L -s https://dl.k8s.iostable.txt`/bin/linux/amd64/kubectl"
+    - RUN install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
+    - RUN rm kubectl
+
